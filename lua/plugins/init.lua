@@ -8,6 +8,7 @@ return {
   {
     "neovim/nvim-lspconfig",
     config = function()
+      require("nvchad.configs.lspconfig").defaults()
       require "configs.lspconfig"
     end,
   },
@@ -33,17 +34,29 @@ return {
 
       -- List of your custom languages to add
       local custom_langs = {
-        "javascript",
-        "typescript",
-        "tsx",
-        "java",
-        "go",
-        "rust",
-        "python",
-        "angular",
+        "bash",
         "c",
         "cpp",
+        "css",
+        "dockerfile",
+        "go",
+        "html",
+        "javascript",
+        "json",
+        "jsonc",
+        "lua",
         "make",
+        "markdown",
+        "markdown_inline",
+        "python",
+        "rust",
+        "tailwindcss",
+        "tsx",
+        "typescript",
+        "angular",
+        "vim",
+        "vimdoc",
+        "yaml",
       }
 
       -- Append custom languages to NvChad's defaults without overwriting them
@@ -100,5 +113,24 @@ return {
     config = function()
       require("nvim-ts-autotag").setup()
     end,
+  },
+
+  -- Markdown In-Editor Preview Config
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    ft = { "markdown" },
+    dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.icons" },
+    opts = {},
+  },
+
+  -- FZF Integration (Homebrew binary path + vim plugin wrapper)
+  {
+    "junegunn/fzf",
+    dir = (vim.env.HOMEBREW_PREFIX or "/opt/homebrew") .. "/opt/fzf",
+  },
+  {
+    "junegunn/fzf.vim",
+    dependencies = { "junegunn/fzf" },
+    cmd = { "Files", "GFiles", "Buffers", "Rg", "Lines", "BLines", "History" },
   },
 }

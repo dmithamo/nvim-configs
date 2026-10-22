@@ -5,7 +5,8 @@ local options = {
     elixir = { "mix" },
     eelixir = { "mix" },
     heex = { "mix" },
-    go = { "goimports", "gofmt" },
+    go = { "gofumpt", "goimports-reviser", "goimports" },
+    rust = { "rustfmt" },
 
     javascript = function(bufnr)
       if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
@@ -39,20 +40,26 @@ local options = {
       if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
         return { "deno_fmt" }
       end
+
+      return { "biome" }
+    end,
+
+    jsonc = function(bufnr)
+      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
+        return { "deno_fmt" }
+      end
+
       return { "biome" }
     end,
 
     css = { "prettierd", "prettier", stop_after_first = true },
     html = { "prettierd", "prettier", stop_after_first = true },
+    scss = { "prettierd", "prettier", stop_after_first = true },
+    htmlangular = { "prettierd", "prettier", stop_after_first = true },
+    markdown = { "prettierd", "prettier", stop_after_first = true },
   },
 
-  formatters = {
-    mix = {
-      command = "mix",
-      args = { "format", "-" },
-      stdin = true,
-    },
-  },
+  formatters = {},
 
   format_on_save = {
     timeout_ms = 3000,

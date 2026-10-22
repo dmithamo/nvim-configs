@@ -10,7 +10,7 @@ local servers = {
   "dockerls",
   "bashls",
   "elixirls",
-  "bash-language-server",
+  "jsonls",
 }
 
 for _, lsp in ipairs(servers) do
@@ -114,6 +114,10 @@ vim.lsp.config["rust_analyzer"] = vim.tbl_deep_extend("force", vim.lsp.config["r
       },
       diagnostics = {
         enable = true,
+      },
+      rust = { "rustfmt" },
+      cargo = {
+        allFeatures = true,
       },
     },
   },
