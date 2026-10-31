@@ -2,7 +2,26 @@ local nvlsp = require "nvchad.configs.lspconfig"
 
 nvlsp.defaults()
 
-local servers = {
+-- Filetype detection
+vim.filetype.add {
+  extension = {
+    cypher = "cypher",
+  },
+}
+
+-- Helper function to apply NvChad defaults, custom settings, and enable the server
+local function configure(name, opts)
+  opts = opts or {}
+  vim.lsp.config[name] = vim.tbl_deep_extend("force", vim.lsp.config[name] or {}, {
+    on_attach = nvlsp.on_attach,
+    on_init = nvlsp.on_init,
+    capabilities = nvlsp.capabilities,
+  }, opts)
+  vim.lsp.enable { name }
+end
+
+-- 1. Standard Language Servers (including cypher_ls)
+for _, lsp in ipairs {
   "html",
   "cssls",
   "pyright",
@@ -11,27 +30,17 @@ local servers = {
   "bashls",
   "elixirls",
   "jsonls",
-}
-
-for _, lsp in ipairs(servers) do
-  vim.lsp.config[lsp] = vim.tbl_deep_extend("force", vim.lsp.config[lsp] or {}, {
-    on_attach = nvlsp.on_attach,
-    on_init = nvlsp.on_init,
-    capabilities = nvlsp.capabilities,
-  })
+  "cypher_ls",
+} do
+  configure(lsp)
 end
 
-vim.lsp.enable(servers)
+-- 2. Servers with Custom Configurations
 
-vim.lsp.config["gopls"] = vim.tbl_deep_extend("force", vim.lsp.config["gopls"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
+configure("gopls", {
   settings = {
     gopls = {
-      analyses = {
-        unusedparams = true,
-      },
+      analyses = { unusedparams = true },
       staticcheck = true,
       completeUnimported = true,
       usePlaceholders = true,
@@ -39,31 +48,15 @@ vim.lsp.config["gopls"] = vim.tbl_deep_extend("force", vim.lsp.config["gopls"] o
   },
 })
 
-vim.lsp.enable { "gopls" }
-
-vim.lsp.config["clangd"] = vim.tbl_deep_extend("force", vim.lsp.config["clangd"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
-  cmd = {
-    "/opt/homebrew/opt/llvm/bin/clangd",
-    "--background-index",
-  },
-  init_options = {
-    fallbackFlags = { "-std=c23" },
-  },
+configure("clangd", {
+  cmd = { "/opt/homebrew/opt/llvm/bin/clangd", "--background-index" },
+  init_options = { fallbackFlags = { "-std=c23" } },
 })
 
-vim.lsp.enable { "clangd" }
-
-vim.lsp.config["ts_ls"] = vim.tbl_deep_extend("force", vim.lsp.config["ts_ls"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
+configure("ts_ls", {
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
-    local deno_root = vim.fs.root(fname, { "deno.json", "deno.jsonc" })
-    if deno_root then
+    if vim.fs.root(fname, { "deno.json", "deno.jsonc" }) then
       return
     end
     local node_root = vim.fs.root(fname, { "package.json", "tsconfig.json", ".git" })
@@ -74,10 +67,7 @@ vim.lsp.config["ts_ls"] = vim.tbl_deep_extend("force", vim.lsp.config["ts_ls"] o
   single_file_support = false,
 })
 
-vim.lsp.config["denols"] = vim.tbl_deep_extend("force", vim.lsp.config["denols"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
+configure("denols", {
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
     local deno_root = vim.fs.root(fname, { "deno.json", "deno.jsonc" })
@@ -87,10 +77,7 @@ vim.lsp.config["denols"] = vim.tbl_deep_extend("force", vim.lsp.config["denols"]
   end,
 })
 
-vim.lsp.config["angularls"] = vim.tbl_deep_extend("force", vim.lsp.config["angularls"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
+configure("angularls", {
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
     local angular_root = vim.fs.root(fname, { "angular.json", "nx.json" })
@@ -100,27 +87,34 @@ vim.lsp.config["angularls"] = vim.tbl_deep_extend("force", vim.lsp.config["angul
   end,
 })
 
-vim.lsp.enable { "ts_ls", "denols", "angularls" }
-
-vim.lsp.config["rust_analyzer"] = vim.tbl_deep_extend("force", vim.lsp.config["rust_analyzer"] or {}, {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
+configure("rust_analyzer", {
   settings = {
     ["rust-analyzer"] = {
       checkOnSave = true,
-      check = {
-        command = "clippy",
-      },
-      diagnostics = {
-        enable = true,
-      },
+      check = { command = "clippy" },
+      diagnostics = { enable = true },
       rust = { "rustfmt" },
-      cargo = {
-        allFeatures = true,
+      cargo = { allFeatures = true },
+      procMacro = {
+        ignored = {
+          leptos_macro = { "server", "component" },
+        },
       },
     },
   },
 })
 
-vim.lsp.enable { "rust_analyzer" }
+configure("astro", {
+  before_init = function(_, config)
+    local root_dir = config.root_dir
+    if not root_dir then
+      return
+    end
+    local tsdk = vim.fs.joinpath(root_dir, "node_modules", "typescript", "lib")
+    if vim.fn.isdirectory(tsdk) == 1 then
+      config.init_options = config.init_options or {}
+      config.init_options.typescript = config.init_options.typescript or {}
+      config.init_options.typescript.tsdk = tsdk
+    end
+  end,
+})

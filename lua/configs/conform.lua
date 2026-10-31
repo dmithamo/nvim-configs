@@ -1,3 +1,5 @@
+local web_formatter = { "prettierd", "prettier", stop_after_first = true }
+
 local options = {
   formatters_by_ft = {
     lua = { "stylua" },
@@ -8,55 +10,19 @@ local options = {
     go = { "gofumpt", "goimports-reviser", "goimports" },
     rust = { "rustfmt" },
 
-    javascript = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-      return { "biome" }
-    end,
+    -- JavaScript, TypeScript, and React variants
+    javascript = web_formatter,
+    typescript = web_formatter,
+    javascriptreact = web_formatter,
+    typescriptreact = web_formatter,
 
-    typescript = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-      return { "biome" }
-    end,
-
-    javascriptreact = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-      return { "biome" }
-    end,
-
-    typescriptreact = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-      return { "biome" }
-    end,
-
-    json = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-
-      return { "biome" }
-    end,
-
-    jsonc = function(bufnr)
-      if vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) then
-        return { "deno_fmt" }
-      end
-
-      return { "biome" }
-    end,
-
-    css = { "prettierd", "prettier", stop_after_first = true },
-    html = { "prettierd", "prettier", stop_after_first = true },
-    scss = { "prettierd", "prettier", stop_after_first = true },
-    htmlangular = { "prettierd", "prettier", stop_after_first = true },
-    markdown = { "prettierd", "prettier", stop_after_first = true },
+    css = web_formatter,
+    astro = web_formatter,
+    html = web_formatter,
+    scss = web_formatter,
+    htmlangular = web_formatter,
+    json = { "prettier" },
+    markdown = web_formatter,
   },
 
   formatters = {},
