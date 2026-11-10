@@ -6,6 +6,7 @@ nvlsp.defaults()
 vim.filetype.add {
   extension = {
     cypher = "cypher",
+    dj = "djot",
   },
 }
 
@@ -31,6 +32,7 @@ for _, lsp in ipairs {
   "elixirls",
   "jsonls",
   "cypher_ls",
+  "djot_lsp",
 } do
   configure(lsp)
 end
