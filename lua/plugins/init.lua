@@ -68,7 +68,6 @@ return {
         "astro-language-server",
         "html-lsp",
         "eslint_d",
-        "jdtls",
         "gopls",
         "rust-analyzer",
         "pyright",
@@ -81,11 +80,6 @@ return {
         "deno",
       },
     },
-  },
-
-  {
-    "mfussenegger/nvim-jdtls",
-    ft = "java",
   },
   {
     "neo4j-contrib/cypher-vim-syntax",
